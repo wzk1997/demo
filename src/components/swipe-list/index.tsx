@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import SwipeListItem from "./SwipeListItem";
+import SwipeListItem from "./swipe-listi-tem";
 
 export interface SwipeListProps<T> {
   items: T[];
