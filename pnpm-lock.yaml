@@ -11,6 +11,9 @@ importers:
       '@better-scroll/core':
         specifier: ^2.5.1
         version: 2.5.1
+      amap-wind:
+        specifier: ^1.2.4
+        version: 1.2.4
       echarts:
         specifier: ^6.0.0
         version: 6.0.0
@@ -29,6 +32,9 @@ importers:
       swipe-listener:
         specifier: ^1.3.0
         version: 1.3.0
+      wind-core:
+        specifier: ^1.1.8
+        version: 1.1.8
     devDependencies:
       '@tailwindcss/postcss':
         specifier: ^4
@@ -695,6 +701,9 @@ packages:
 
   ajv@6.12.6:
     resolution: {integrity: sha512-j3fVLgvTo527anyYyJOGTYJbG+vnnQYvE0m5mmkc1TK+nxAppkCLMIL0aZ4dblVCNoGShhm+kzE4ZUykBoMg4g==}
+
+  amap-wind@1.2.4:
+    resolution: {integrity: sha512-afrHE3qeAU27Gp0+qL7fRSHO9A42OghdnfBAu1n6Fq3ldJftJqgQVDnvHArVqz+Tk/2RdBUcOZl3/yfEkLp9FQ==}
 
   ansi-styles@4.3.0:
     resolution: {integrity: sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg==}
@@ -1915,6 +1924,9 @@ packages:
     engines: {node: '>= 8'}
     hasBin: true
 
+  wind-core@1.1.8:
+    resolution: {integrity: sha512-mxnkLXkZ4hcoGsRBkBsP0TyCnTDAslbMMmInklKWnDKzkRJ/nkyxGOGG+06i+ta+PihEKCV3zTZMdGlMD9orZQ==}
+
   word-wrap@1.2.5:
     resolution: {integrity: sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==}
     engines: {node: '>=0.10.0'}
@@ -2545,6 +2557,10 @@ snapshots:
       fast-json-stable-stringify: 2.1.0
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
+
+  amap-wind@1.2.4:
+    dependencies:
+      wind-core: 1.1.8
 
   ansi-styles@4.3.0:
     dependencies:
@@ -4055,6 +4071,8 @@ snapshots:
   which@2.0.2:
     dependencies:
       isexe: 2.0.0
+
+  wind-core@1.1.8: {}
 
   word-wrap@1.2.5: {}
 

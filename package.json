@@ -10,12 +10,14 @@
   },
   "dependencies": {
     "@better-scroll/core": "^2.5.1",
+    "amap-wind": "^1.2.4",
     "echarts": "^6.0.0",
     "echarts-gl": "^2.0.9",
     "next": "16.0.1",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "swipe-listener": "^1.3.0"
+    "swipe-listener": "^1.3.0",
+    "wind-core": "^1.1.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
