@@ -31,6 +31,66 @@ type AMapPolygon = {
   setMap: (map: AMapMap | null) => void;
   setPath: (path: CoordinateTuple[][]) => void;
 };
+type AMapGeoJSON = {
+  setMap: (map: AMapMap | null) => void;
+  remove?: () => void;
+};
+type AMapMarker = {
+  setMap: (map: AMapMap | null) => void;
+  setPosition: (position: CoordinateTuple | AMapLngLat) => void;
+  setIcon: (icon: AMapIcon) => void;
+  setContent: (content: string | HTMLElement) => void;
+};
+type AMapIcon = {
+  size?: AMapSize;
+  image?: string;
+  imageSize?: AMapSize;
+  imageOffset?: AMapPixel;
+};
+type AMapHeatMap = {
+  setMap: (map: AMapMap | null) => void;
+  setDataSet: (data: {
+    data: Array<{ lng: number; lat: number; count: number }>;
+    max: number;
+  }) => void;
+  setOptions: (options: {
+    radius?: number;
+    opacity?: number[];
+    gradient?: Record<number, string>;
+  }) => void;
+  show: () => void;
+  hide: () => void;
+  getMap: () => AMapMap | null;
+};
+type AMapPolyline = {
+  setMap: (map: AMapMap | null) => void;
+  setOptions: (options: {
+    strokeColor?: string;
+    strokeWeight?: number;
+    strokeOpacity?: number;
+    zIndex?: number;
+  }) => void;
+  show: () => void;
+  hide: () => void;
+};
+type AMapOverlayGroup = {
+  setMap: (map: AMapMap | null) => void;
+  setOptions: (options: {
+    strokeColor?: string;
+    strokeWeight?: number;
+    strokeOpacity?: number;
+    fillColor?: string;
+    fillOpacity?: number;
+    zIndex?: number;
+  }) => void;
+  addOverlays: (overlays: (AMapMarker | AMapPolyline)[]) => void;
+  removeOverlays: (overlays: (AMapMarker | AMapPolyline)[]) => void;
+  clearOverlays: () => void;
+  show: () => void;
+  hide: () => void;
+  getOverlays: () => (AMapMarker | AMapPolyline)[];
+  getBounds: () => AMapBounds | null;
+};
 type AMapAPI = {
   Map: new (
     container: HTMLElement,
@@ -55,6 +115,40 @@ type AMapAPI = {
     strokeWeight?: number;
     strokeOpacity?: number;
   }) => AMapPolygon;
+  Marker: new (options: {
+    position: CoordinateTuple | AMapLngLat;
+    icon?: AMapIcon;
+    content?: string | HTMLElement;
+    zIndex?: number;
+    title?: string;
+    offset?: AMapPixel;
+  }) => AMapMarker;
+  Icon: new (options: AMapIcon) => AMapIcon;
+  HeatMap: new (options: {
+    radius?: number;
+    opacity?: number[];
+    gradient?: Record<number, string>;
+    zIndex?: number;
+  }) => AMapHeatMap;
+  Polyline: new (options: {
+    path: AMapLngLat[];
+    strokeColor?: string;
+    strokeWeight?: number;
+    strokeOpacity?: number;
+    zIndex?: number;
+  }) => AMapPolyline;
+  OverlayGroup: new (
+    overlays?: (AMapMarker | AMapPolyline)[]
+  ) => AMapOverlayGroup;
+  GeoJSON: new (options: {
+    geoJSON: unknown;
+    getPolygon?: (
+      geojson: unknown,
+      lnglats: CoordinateTuple[][]
+    ) => AMapPolygon;
+    getMarker?: (geojson: unknown, lnglat: CoordinateTuple) => AMapMarker;
+    getPolyline?: (geojson: unknown, lnglats: CoordinateTuple[]) => AMapPolygon;
+  }) => AMapGeoJSON;
 };
 
 declare global {
@@ -119,6 +213,86 @@ const INSIGHT_CARDS = [
     desc: "华东沿海在 20:00-23:00 具备海陆风叠加，适合海上风电调峰。",
   },
 ];
+
+// 主要城市列表
+const MAJOR_CITIES: { name: string; coord: CoordinateTuple }[] = [
+  { name: "北京", coord: [116.4074, 39.9042] },
+  { name: "上海", coord: [121.4737, 31.2304] },
+  { name: "广州", coord: [113.2644, 23.1291] },
+  { name: "深圳", coord: [114.0579, 22.5431] },
+  { name: "成都", coord: [104.0668, 30.5728] },
+  { name: "重庆", coord: [106.5516, 29.5628] },
+  { name: "武汉", coord: [114.3054, 30.5931] },
+  { name: "西安", coord: [108.9398, 34.3416] },
+  { name: "南京", coord: [118.7969, 32.0603] },
+  { name: "杭州", coord: [120.1551, 30.2741] },
+  { name: "天津", coord: [117.2008, 39.0842] },
+  { name: "沈阳", coord: [123.4315, 41.8057] },
+  { name: "哈尔滨", coord: [126.6424, 45.7567] },
+  { name: "济南", coord: [117.0009, 36.6758] },
+  { name: "福州", coord: [119.2965, 26.0745] },
+  { name: "厦门", coord: [118.0894, 24.4798] },
+  { name: "南宁", coord: [108.3669, 22.8167] },
+  { name: "昆明", coord: [102.8332, 24.8797] },
+  { name: "拉萨", coord: [91.1409, 29.6456] },
+  { name: "乌鲁木齐", coord: [87.6168, 43.8256] },
+  { name: "兰州", coord: [103.8236, 36.0581] },
+  { name: "银川", coord: [106.2309, 38.4872] },
+  { name: "西宁", coord: [101.7782, 36.6171] },
+  { name: "呼和浩特", coord: [111.6708, 40.8183] },
+  { name: "石家庄", coord: [114.5149, 38.0428] },
+  { name: "太原", coord: [112.5489, 37.8706] },
+  { name: "郑州", coord: [113.6654, 34.7579] },
+  { name: "合肥", coord: [117.2835, 31.8612] },
+  { name: "南昌", coord: [115.8921, 28.6765] },
+  { name: "长沙", coord: [112.9823, 28.1941] },
+];
+
+// 随机生成 marker 颜色
+const getRandomMarkerColor = (index: number): string => {
+  const colors = [
+    "#0d5dff",
+    "#12c3ff",
+    "#44ffe3",
+    "#7cff7a",
+    "#bfff60",
+    "#ffe552",
+    "#ff9a36",
+    "#ff4f4f",
+    "#ff6b9d",
+    "#c445ff",
+  ];
+  return colors[index % colors.length];
+};
+
+// 创建 marker 的 HTML 内容
+const createMarkerContent = (
+  name: string,
+  color: string,
+  index: number
+): string => {
+  const size = 20 + (index % 3) * 4; // 随机大小变化
+  return `
+    <div style="
+      width: ${size}px;
+      height: ${size}px;
+      border-radius: 50%;
+      background: ${color};
+      border: 2px solid rgba(255,255,255,0.8);
+      box-shadow: 0 0 12px ${color}88, 0 2px 8px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: ${Math.max(10, size - 8)}px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+    " onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'">
+      ${name.charAt(0)}
+    </div>
+  `;
+};
 
 // 中国边界范围
 const CHINA_EXTENT: [number, number, number, number] = [
@@ -195,7 +369,7 @@ const loadAMapScript = (key: string): Promise<AMapAPI> => {
       const script = document.createElement("script");
       script.type = "text/javascript";
       script.async = true;
-      script.src = `https://webapi.amap.com/maps?v=2.0&key=${key}&plugin=AMap.CustomLayer,AMap.Text,AMap.Polygon`;
+      script.src = `https://webapi.amap.com/maps?v=2.0&key=${key}&plugin=AMap.CustomLayer,AMap.Text,AMap.Polygon,AMap.Marker,AMap.HeatMap,AMap.OverlayGroup,AMap.GeoJSON,AMap.Polyline`;
       script.onload = () => {
         if (window.AMap) {
           resolve(window.AMap);
@@ -222,8 +396,35 @@ const WindMapPage = () => {
     let map: AMapMap | null = null;
     let windLayer: WindLayerInstance | null = null;
     let maskPolygons: AMapPolygon[] = [];
+    let cityMarkers: AMapMarker[] = [];
+    let overlayGroup: AMapOverlayGroup | null = null;
     let disposed = false;
     let zoomChangeHandler: (() => void) | null = null;
+    // 全局拦截 Canvas getContext，为 2D context 设置 willReadFrequently
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      contextId: string,
+      options?: unknown
+    ) {
+      if (contextId === "2d") {
+        const opts =
+          typeof options === "object" && options !== null
+            ? { ...(options as Record<string, unknown>) }
+            : {};
+        opts.willReadFrequently = true;
+        return originalGetContext.call(
+          this,
+          contextId,
+          opts
+        ) as CanvasRenderingContext2D | null;
+      }
+      return originalGetContext.call(
+        this,
+        contextId,
+        options
+      ) as RenderingContext | null;
+    } as typeof HTMLCanvasElement.prototype.getContext;
 
     const setup = async () => {
       if (!containerRef.current) return;
@@ -233,10 +434,9 @@ const WindMapPage = () => {
         if (disposed || !containerRef.current) return;
 
         map = new AMap.Map(containerRef.current, {
-          viewMode: "3D",
+          viewMode: "2D",
           zoom: 5,
           center: [105.2, 32.5],
-          pitch: 45,
           mapStyle: "amap://styles/darkblue",
           showLabel: true, // 启用标签显示
           dragEnable: true,
@@ -283,6 +483,69 @@ const WindMapPage = () => {
           polygon.setMap(map!);
         });
 
+        // 为每个城市创建 marker（先不添加到地图）
+        cityMarkers = MAJOR_CITIES.map((city, index) => {
+          const color = getRandomMarkerColor(index);
+          const marker = new AMap.Marker({
+            position: new AMap.LngLat(city.coord[0], city.coord[1]),
+            content: createMarkerContent(city.name, color, index),
+            zIndex: 300,
+            title: city.name,
+            offset: new AMap.Pixel(0, 0),
+          });
+          // 注意：不要在这里调用 setMap，让 OverlayGroup 来管理
+          return marker;
+        });
+
+        // 创建一些 Polyline 覆盖物（先不添加到地图）
+        const polyline1 = new AMap.Polyline({
+          path: [
+            new AMap.LngLat(116.368904, 39.913423),
+            new AMap.LngLat(116.382122, 39.901176),
+          ],
+        });
+
+        const polyline2 = new AMap.Polyline({
+          path: [
+            new AMap.LngLat(116.387271, 39.912501),
+            new AMap.LngLat(116.398258, 39.9046),
+          ],
+        });
+
+        // 随机选择一些城市添加到覆盖物群组（选择约 40% 的城市）
+        const randomCityCount = Math.floor(cityMarkers.length * 0.4);
+        const shuffledMarkers = [...cityMarkers].sort(
+          () => Math.random() - 0.5
+        );
+        const selectedMarkers = shuffledMarkers.slice(0, randomCityCount);
+
+        // 创建覆盖物群组，使用数组形式传入覆盖物
+        overlayGroup = new AMap.OverlayGroup([
+          ...selectedMarkers,
+          polyline1,
+          polyline2,
+        ]);
+
+        // 对此覆盖物群组设置同一属性（只对支持这些属性的覆盖物有效，如 Polyline）
+        overlayGroup.setOptions({
+          strokeColor: "#3ee5ff",
+          strokeWeight: 3,
+          strokeOpacity: 0.8,
+        });
+
+        // 统一添加到地图实例上（使用 setMap 方法）
+        overlayGroup.setMap(map!);
+
+        // 剩余的 markers（不在群组中的）单独添加到地图
+        const remainingMarkers = cityMarkers.filter(
+          (marker) => !selectedMarkers.includes(marker)
+        );
+        remainingMarkers.forEach((marker) => {
+          marker.setMap(map!);
+        });
+
+        // 创建 GeoJSON 实例
+
         windLayer = new WindLayer(windData, {
           opacity: 0.95,
           zIndex: 180,
@@ -315,8 +578,13 @@ const WindMapPage = () => {
         map.off("zoomchange", zoomChangeHandler);
       }
       windLayer?.remove();
+      overlayGroup?.setMap(null);
+      cityMarkers.forEach((marker) => marker.setMap(null));
       maskPolygons.forEach((polygon) => polygon.setMap(null));
       map?.destroy();
+
+      // 恢复原始的 getContext 方法
+      HTMLCanvasElement.prototype.getContext = originalGetContext;
     };
   }, []);
 
