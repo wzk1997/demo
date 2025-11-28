@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { IGFSItem } from "wind-core";
 
-const AMAP_KEY = "6738c7e45311f755b9274a334a51d8cf";
+const AMAP_KEY = "";
 
 type CoordinateTuple = [number, number];
 type AMapBounds = {
