@@ -56,6 +56,7 @@ type MaptalksMap = {
   fitExtent?: (extent: [number, number, number, number]) => void;
   removeLayer?: (layer: string | MaptalksLayer) => void;
   remove?: () => void;
+  resize?: () => void;
 };
 
 type MaptalksGeometry = {
@@ -67,10 +68,6 @@ type MaptalksLabel = MaptalksGeometry;
 
 type MaptalksVectorLayer = MaptalksLayer & {
   addGeometry?: (geo: MaptalksGeometry | MaptalksGeometry[]) => void;
-};
-
-type MaptalksGeoJSON = {
-  toGeometry?: (geojson: unknown) => MaptalksGeometry | MaptalksGeometry[];
 };
 
 type MaptalksNamespace = {
@@ -90,7 +87,6 @@ type MaptalksNamespace = {
     coordinate: [number, number],
     options?: { symbol?: Record<string, unknown> }
   ) => MaptalksLabel;
-  GeoJSON?: MaptalksGeoJSON;
 };
 
 type MaptalksWindNamespace = {
@@ -122,7 +118,6 @@ const loadedScripts = new Map<string, Promise<void>>();
 const CHINA_EXTENT: [number, number, number, number] = [
   73.4469604492, 18.1977005005, 134.976104736, 53.5693016052,
 ];
-const BASELINE_ERASER_COLOR = "#041726";
 
 function createChinaMaskLayer(
   maptalks: MaptalksNamespace
@@ -167,17 +162,6 @@ function createChinaMaskLayer(
   );
 
   return new maptalks.VectorLayer("mask", overlayPolygons);
-}
-
-function createProvinceGeometries(
-  maptalks: MaptalksNamespace,
-  provinceGeo: unknown
-): MaptalksGeometry[] {
-  const geometries = maptalks.GeoJSON?.toGeometry?.(provinceGeo);
-  if (!geometries) {
-    return [];
-  }
-  return Array.isArray(geometries) ? geometries : [geometries];
 }
 
 function loadExternalScript(src: string) {
@@ -260,10 +244,7 @@ export default function FxPage() {
           return;
         }
 
-        const [windData, provinceGeo] = await Promise.all([
-          fetchJson("/wind-data.json", "风场数据加载失败"),
-          fetchJson("/china-geo.json", "省级边界数据加载失败"),
-        ]);
+        const windData = await fetchJson("/wind-data.json", "风场数据加载失败");
 
         const { maptalks, MaptalksWind } = window;
         if (!maptalks || !MaptalksWind) {
@@ -283,60 +264,10 @@ export default function FxPage() {
         const createdLayers: MaptalksLayer[] = [];
 
         map.setMaxExtent?.(CHINA_EXTENT);
-        map.fitExtent?.(CHINA_EXTENT);
 
         const maskLayer = createChinaMaskLayer(maptalks);
         map.addLayer(maskLayer);
         createdLayers.push(maskLayer);
-
-        const provinceMaskGeometries = createProvinceGeometries(
-          maptalks,
-          provinceGeo
-        );
-        provinceMaskGeometries.forEach((geometry) =>
-          geometry.setSymbol?.({
-            lineColor: BASELINE_ERASER_COLOR,
-            lineWidth: 4,
-            lineOpacity: 1,
-            lineJoin: "round",
-            polygonFill: BASELINE_ERASER_COLOR,
-            polygonOpacity: 0,
-          })
-        );
-        const provinceMaskLayer =
-          provinceMaskGeometries.length > 0
-            ? new maptalks.VectorLayer(
-                "province-boundary-mask",
-                provinceMaskGeometries
-              )
-            : null;
-        if (provinceMaskLayer) {
-          map.addLayer(provinceMaskLayer);
-          createdLayers.push(provinceMaskLayer);
-        }
-
-        const provinceGeometries = createProvinceGeometries(
-          maptalks,
-          provinceGeo
-        );
-        provinceGeometries.forEach((geometry) =>
-          geometry.setSymbol?.({
-            lineColor: "#3ee5ff",
-            lineWidth: 1,
-            lineOpacity: 0.55,
-            polygonFill: "#0a4b64",
-            polygonOpacity: 0.18,
-          })
-        );
-
-        const provinceLayer =
-          provinceGeometries.length > 0
-            ? new maptalks.VectorLayer("province", provinceGeometries)
-            : null;
-        if (provinceLayer) {
-          map.addLayer(provinceLayer);
-          createdLayers.push(provinceLayer);
-        }
 
         const windLayer = new MaptalksWind.WindLayer("wind", windData, {
           windOptions: {
@@ -361,6 +292,13 @@ export default function FxPage() {
 
         map.addLayer(windLayer);
         createdLayers.push(windLayer);
+
+        // 确保地图正确填充容器并居中
+        setTimeout(() => {
+          map.resize?.();
+          // 使用 fitExtent 让地图自动适应容器大小，填充整个 div
+          map.fitExtent?.(CHINA_EXTENT);
+        }, 200);
 
         mapInstanceRef.current = { map, layers: createdLayers };
       } catch (error) {
@@ -395,6 +333,13 @@ export default function FxPage() {
         Math.max(minScale, width / baseWidth)
       );
       setLayoutScale(parseFloat(nextScale.toFixed(2)));
+
+      // 调整地图大小
+      if (mapInstanceRef.current?.map) {
+        setTimeout(() => {
+          mapInstanceRef.current?.map.resize?.();
+        }, 0);
+      }
     };
 
     updateScale();
@@ -470,7 +415,7 @@ export default function FxPage() {
               </div>
             </div>
 
-            <div className="relative min-h-[640px] rounded-[40px] border border-[#36d1dc]/35 bg-[#031721]/85 shadow-[0_60px_140px_-40px_rgba(0,0,0,0.85)] backdrop-blur-[28px]">
+            <div className="relative h-full rounded-[40px] border border-[#36d1dc]/35 bg-[#031721]/85 shadow-[0_60px_140px_-40px_rgba(0,0,0,0.85)] backdrop-blur-[28px]">
               <div
                 id={MAP_CONTAINER_ID}
                 ref={mapContainerRef}

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { IGFSItem } from "wind-core";
 
-const AMAP_KEY = "";
+const AMAP_KEY = "6738c7e45311f755b9274a334a51d8cf";
 
 type CoordinateTuple = [number, number];
 type AMapBounds = {
@@ -31,7 +31,7 @@ type AMapPolygon = {
   setMap: (map: AMapMap | null) => void;
   setPath: (path: CoordinateTuple[][]) => void;
 };
-type AMapGeoJSON = {
+type AMapzpJSON = {
   setMap: (map: AMapMap | null) => void;
   remove?: () => void;
 };
@@ -148,7 +148,7 @@ type AMapAPI = {
     ) => AMapPolygon;
     getMarker?: (geojson: unknown, lnglat: CoordinateTuple) => AMapMarker;
     getPolyline?: (geojson: unknown, lnglats: CoordinateTuple[]) => AMapPolygon;
-  }) => AMapGeoJSON;
+  }) => AMapzpJSON;
 };
 
 declare global {
